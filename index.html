@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sorteos MIRA Canadá 2026</title>
-<meta name="mira-app-version" content="11.27">
+<meta name="mira-app-version" content="11.28">
 <style>
 :root{--navy:#092d69;--blue:#1453a2;--gold:#d6a62e;--ink:#18304f;--muted:#687b92;--paper:#f5f7fb;--line:#dfe6ef;--green:#16845b;--red:#b84c4c}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif}
@@ -125,7 +125,8 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
      <button class="gold" id="spinBtn">GIRAR LA RULETA</button>
     </div>
     <div class="wheel-buttons admin-only" style="margin-top:10px">
-     <button class="danger" id="resetRaffleBtn">↺ Restablecer participantes</button>
+     <button class="danger" id="resetRaffleBtn">↺ Restablecer esta rifa</button>
+     <button class="danger" id="globalResetBtn">⟲ Reiniciar todo el evento</button>
      <button class="secondary" id="chooseRaffleBtn">Elegir sorteo</button>
      <button class="secondary" id="prevStage">← Sorteo anterior</button>
      <button class="secondary" id="nextStage">Siguiente sorteo →</button>
@@ -147,6 +148,20 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
    <div class="row" style="justify-content:flex-end;margin-top:18px">
     <button class="secondary" id="cancelResetBtn">Cancelar</button>
     <button class="danger" id="confirmResetBtn">Sí, restablecer lista</button>
+   </div>
+  </div>
+ </div>
+ <div id="globalResetConfirmModal" class="picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="globalResetConfirmTitle">
+  <div class="picker-card" style="max-width:600px">
+   <div class="picker-kicker">MIRA CANADÁ · REINICIO GENERAL</div>
+   <h2 id="globalResetConfirmTitle">¿Reiniciar todo el evento?</h2>
+   <p id="globalResetConfirmText">Se restaurarán todas las rifas y se borrará el historial completo de ganadores. Esta acción no se puede deshacer.</p>
+   <p style="background:#fff4d8;border:1px solid #e6c66c;border-radius:12px;padding:12px;color:#674d13;font-size:14px">
+    La lista de participantes y su numeración fija se conservarán. Solo se reiniciará el progreso de los sorteos.
+   </p>
+   <div class="row" style="justify-content:flex-end;margin-top:18px">
+    <button class="secondary" id="cancelGlobalResetBtn">Cancelar</button>
+    <button class="danger" id="confirmGlobalResetBtn">Sí, reiniciar todo</button>
    </div>
   </div>
  </div>
@@ -448,6 +463,7 @@ function renderDraw(){
   :'La rueda está lista';
  document.getElementById('spinBtn').disabled=!s||spinning||!wheelNames.length;
  document.getElementById('resetRaffleBtn').disabled=!s||spinning||!((s.drawn?.length||0)+(s.absent?.length||0));
+ document.getElementById('globalResetBtn').disabled=spinning;
  document.getElementById('chooseRaffleBtn').disabled=spinning;
  document.getElementById('prevStage').disabled=spinning||currentStage<=0;
  document.getElementById('nextStage').disabled=spinning||!e||currentStage>=e.stages.length-1;
@@ -611,6 +627,44 @@ document.getElementById('confirmResetBtn').onclick=()=>{
  document.getElementById('resetConfirmModal').classList.add('hidden');
  save();
  showToast(`Se restauró la lista de «${s.name}». ${restored} participante(s) vuelven a estar disponibles. El historial se conservó.`);
+};
+document.getElementById('globalResetBtn').onclick=()=>{
+ if(spinning)return;
+ const e=ensureEvent();if(!e)return;
+ const removed=e.stages.reduce((sum,s)=>sum+(s.drawn||[]).length+(s.absent||[]).length,0);
+ const historyCount=(e.history||[]).length;
+ document.getElementById('globalResetConfirmText').textContent=
+  `Vas a reiniciar las ${e.stages.length} rifas del evento. Se devolverán todos los participantes a sus listas y se borrarán ${historyCount} registro(s) del historial de ganadores. También se reiniciará la posición de todas las ruletas. La numeración fija de cada participante se conservará. Esta acción no se puede deshacer.`;
+ document.getElementById('globalResetConfirmModal').classList.remove('hidden');
+};
+document.getElementById('cancelGlobalResetBtn').onclick=()=>{
+ document.getElementById('globalResetConfirmModal').classList.add('hidden');
+};
+document.getElementById('globalResetConfirmModal').addEventListener('click',ev=>{
+ if(ev.target.id==='globalResetConfirmModal')document.getElementById('globalResetConfirmModal').classList.add('hidden');
+});
+document.getElementById('confirmGlobalResetBtn').onclick=()=>{
+ if(spinning)return;
+ const e=active();
+ if(!e){document.getElementById('globalResetConfirmModal').classList.add('hidden');return}
+ const stageCount=e.stages.length;
+ const restored=e.stages.reduce((sum,s)=>sum+(s.drawn||[]).length+(s.absent||[]).length,0);
+ e.stages.forEach(s=>{
+  s.drawn=[];
+  s.absent=[];
+  s.lastWinner=null;
+  s.wheelAngle=0;
+  // Keep ticketNumbers so each person retains the same number in their raffle.
+ });
+ e.history=[];
+ pending=null;
+ lastWinner=null;
+ currentStage=0;
+ spinAngle=0;
+ resetStageId=null;
+ document.getElementById('globalResetConfirmModal').classList.add('hidden');
+ save();
+ showToast(`Evento reiniciado: ${stageCount} rifas restauradas y ${restored} participante(s) devueltos. El historial de ganadores fue borrado; la numeración fija se conservó.`);
 };
 document.getElementById('prevStage').onclick=()=>{if(currentStage>0){currentStage--;pending=null;renderDraw();renderStages()}};
 document.getElementById('nextStage').onclick=()=>{let e=active();if(e&&currentStage<e.stages.length-1){currentStage++;pending=null;renderDraw();renderStages()}};
