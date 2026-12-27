@@ -195,7 +195,7 @@ const INITIAL_SNAPSHOT={"miraistas":[{"id":"addda1892e6ce983","first":"Juan Carl
 const FIXED_PASTORS=[["Edwin","García"],["Carlos","González"],["Mauricio","Valencia"],["Víctor","Hoyos"],["Luis","Beltrán"],["César","Guerrero"],["Jorge","Fonseca"],["Didier","Torres"],["Guido","Herrera"],["Fernando","Triana"],["Carmen","Molina"],["Wilder","Ramírez"],["Juan Carlos","Moscoso"],["Nicolás","Palomino"],["Miguel","Valderrama"],["Óscar","Lozano"],["Alberto","Galvis"],["Elber","Torres"],["Luis Alejandro","González"],["Raúl","Hernández"],["Michael","Rosa"],["Alexander","Ramírez"],["Julián","Sepúlveda"],["Carolina","Silva"],["Cristian","Aristizábal"],["Andrés","Amaya"],["Jaimie","Gavinho"]];
 const FIXED_TECHNICAL=[["Samuel","Ruiz Hernandez","QUEBEC - BOIS-DES-FILION"],["Andrés Felipe","Escobar Fernández","QUEBEC - MONTREAL"],["Luis Alejandro","González Muñoz","QUEBEC - SUR DE MONTREAL"],["Mauricio","Valencia","BRITISH COLUMBIA - VANCOUVER (NEW WESTMINSTER)"],["Edwin Derle","García Ramírez","ALBERTA - CALGARY"],["Cristhian","Montealegre","QUEBEC - MONTREAL"],["Didier","Torres","ONTARIO - LONDON"],["Carmen","Molina","ONTARIO - TORONTO"],["Julián David","Lozano Corredor","QUEBEC - MONTREAL"]];
 const SOURCES={
- miraistas:"https://docs.google.com/spreadsheets/d/1u2mdVyLGKpbhsIPLsWw4hvMy02rvD_Q8cfEwTKKefp/gviz/tq?tqx=out:csv&gid=1184577050&headers=1&tq=select%20A%2CB%2CC%2CD%2CI%2CM",
+ miraistas:"https://docs.google.com/spreadsheets/d/1u2mdVyLGKpbhsIPLsWw4hvMy02rvD_Q8cfEwTKKefpU/gviz/tq?tqx=out:csv&gid=1184577050&headers=1&tq=select%20A%2CB%2CC%2CD%2CI%2CM",
  internos:"https://docs.google.com/spreadsheets/d/17pBYkDmpdrma2xw1SLUYmHLXcY82Whp4OX8GFROhN0E/gviz/tq?tqx=out:csv&gid=773792637&headers=1&tq=select%20A%2CD%2CE%2CF%2CJ%2CN%2CP"
 };
 const SCHEDULE=[["Alberta – Calgary","Lethbridge – Red Deer","Edwin García","ALBERTA - CALGARY",["ALBERTA - CALGARY","LETHBRIDGE","RED DEER"]],["Alberta – Edmonton","","Carlos González","ALBERTA - EDMONTON",["ALBERTA - EDMONTON"]],["British Columbia – Vancouver","","Mauricio Valencia","BRITISH COLUMBIA - VANCOUVER (NEW WESTMINSTER)",["VANCOUVER"]],["British Columbia – Victoria","","Víctor Hoyos","BRITISH COLUMBIA - VICTORIA",["BRITISH COLUMBIA - VICTORIA"]],["New Brunswick – Moncton","","Luis Beltrán","NEW BRUNSWICK - MONCTON",["NEW BRUNSWICK - MONCTON"]],["Ontario – Hamilton","","César Guerrero","ONTARIO - HAMILTON",["ONTARIO - HAMILTON","ONTARIO  - HAMILTON"]],["Ontario – Kitchener","","Jorge Fonseca","ONTARIO - KITCHENER",["ONTARIO - KITCHENER","ONTARIO  - KITCHENER"]],["Ontario – London","","Didier Torres","ONTARIO - LONDON",["ONTARIO - LONDON"]],["Ontario – Mississauga","","Guido Herrera","ONTARIO - MISSISSAUGA",["ONTARIO - MISSISSAUGA"]],["Ontario – St Catharines","","Fernando Triana","ONTARIO - ST CATHARINES",["ONTARIO - ST CATHARINES"]],["Ontario – Toronto","Scarborough","Carmen Molina","ONTARIO - TORONTO",["ONTARIO - TORONTO","ONTARIO - SCARBOROUGH"]],["Quebec – Drummondville","","Wilder Ramírez","QUEBEC - DRUMMONDVILLE",["QUEBEC - DRUMMONDVILLE"]],["Quebec – Victoriaville","","Wilder Ramírez","QUEBEC - VICTORIAVILLE",["QUEBEC - VICTORIAVILLE"]],["Quebec – Gatineau","","Juan Carlos Moscoso","QUEBEC - GATINEAU",["QUEBEC - GATINEAU"]],["Quebec – Granby","","Nicolás Palomino","QUEBEC - GRANBY",["QUEBEC - GRANBY"]],["Quebec – Montreal","Bois-des-Filion","Miguel Valderrama","QUEBEC - MONTREAL",["QUEBEC - MONTREAL","QUEBEC - BOIS-DES-FILION"]],["Quebec – Quebec","Saint-Georges","Óscar Lozano","QUEBEC - QUEBEC",["QUEBEC - QUEBEC","SAINT-GEORGES"]],["Quebec – Saint-Hyacinthe","","Alberto Galvis","QUEBEC - SAINT HYACINTHE",["QUEBEC - SAINT HYACINTHE"]],["Quebec – Sherbrooke","","Elber Torres","QUEBEC - SHERBROOKE",["QUEBEC - SHERBROOKE"]],["Quebec – Sur de Montreal","Saint-Jean-sur-Richelieu","Luis Alejandro González","QUEBEC - SUR DE MONTREAL",["QUEBEC - SUR DE MONTREAL","QUEBEC - SAINT-JEAN-SUR-RICHELIEU"]],["Quebec – Trois-Rivières","","Raúl Hernández","QUEBEC - TROIS RIVIERES",["QUEBEC - TROIS RIVIERES"]],["Quebec – Montreal West Island","","Michael Rosa","QUEBEC - MONTREAL WEST ISLAND",["QUEBEC - MONTREAL WEST ISLAND"]]];
@@ -569,7 +569,17 @@ async function syncBases(showMessage=true){
 
 function eligible(e,s){
  let list=e.people[s.source]||[];
- if(s.scope==='church')list=list.filter(p=>s.churches.some(c=>norm(p.church).includes(norm(c))||norm(c).includes(norm(p.church))));
+ if(s.scope==='church'){
+  // Montreal y West Island deben usar coincidencia exacta:
+  // «QUEBEC - MONTREAL» no debe incluir «QUEBEC - MONTREAL WEST ISLAND».
+  const strictChurchMatch=['church-16','church-22'].includes(s.id);
+  list=list.filter(p=>s.churches.some(c=>{
+   const participantChurch=norm(p.church), scheduledChurch=norm(c);
+   return strictChurchMatch
+    ? participantChurch===scheduledChurch
+    : participantChurch.includes(scheduledChurch)||scheduledChurch.includes(participantChurch);
+  }));
+ }
  if(s.scope==='category'){
   if(s.category==='institutional')list=list.filter(p=>p.team);
   else if(s.category==='pastor'||s.category==='technical')list=list.filter(p=>(p.localCategories||[]).includes(s.category));
