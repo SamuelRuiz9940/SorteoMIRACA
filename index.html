@@ -460,14 +460,62 @@ function parseSheet(text,source){
  }
  return [...map.values()];
 }
-async function syncOne(source){
- const url=SOURCES[source]+'&_='+Date.now();
- const response=await fetch(url,{cache:'no-store',credentials:'omit'});
- if(!response.ok)throw Error('Google Sheets respondió HTTP '+response.status+'.');
- const body=await response.text();
- if(/^\s*</.test(body)||/accounts\.google\.com|ServiceLogin/i.test(body.slice(0,1200))){
-  throw Error('Google Sheets no permitió leer la pestaña. Activa «Cualquier persona con el enlace – Lector».');
+function gvizCellText(cell){
+ if(!cell||cell.v===null||cell.v===undefined)return '';
+ if(cell.f!==undefined&&cell.f!==null)return String(cell.f);
+ const value=cell.v;
+ if(value instanceof Date){
+  const pad=n=>String(n).padStart(2,'0');
+  return `${pad(value.getDate())}/${pad(value.getMonth()+1)}/${value.getFullYear()} ${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`;
  }
+ return String(value);
+}
+function gvizToCSV(payload){
+ if(!payload||payload.status!=='ok'||!payload.table){
+  const detail=(payload?.errors||[]).map(x=>x.detailed_message||x.message||x.reason).filter(Boolean).join(' · ');
+  throw Error(detail||'Google Sheets no devolvió una tabla válida. Comprueba que la pestaña esté compartida como «Cualquier persona con el enlace – Lector».');
+ }
+ const table=payload.table;
+ const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const header=(table.cols||[]).map((col,i)=>col.label||col.id||('Columna '+(i+1)));
+ const rows=(table.rows||[]).map(row=>(row.c||[]).map(gvizCellText));
+ return [header,...rows].map(row=>row.map(quote).join(',')).join('\r\n');
+}
+function loadGoogleSheetJSONP(source){
+ return new Promise((resolve,reject)=>{
+  const callback='__miraSheet_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+  const script=document.createElement('script');
+  const url=new URL(SOURCES[source]);
+  url.searchParams.set('tqx','out:json;responseHandler:'+callback);
+  url.searchParams.set('_',String(Date.now()));
+  let finished=false;
+  const cleanup=()=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(timer);
+   script.onerror=null;
+   if(script.parentNode)script.parentNode.removeChild(script);
+   try{delete window[callback]}catch(_){window[callback]=undefined}
+  };
+  const timer=setTimeout(()=>{
+   cleanup();
+   reject(Error('Google Sheets no respondió. Comprueba que la pestaña esté compartida como «Cualquier persona con el enlace – Lector» y vuelve a intentarlo.'));
+  },20000);
+  window[callback]=payload=>{
+   cleanup();
+   try{resolve(gvizToCSV(payload))}catch(err){reject(err)}
+  };
+  script.async=true;
+  script.src=url.toString();
+  script.onerror=()=>{
+   cleanup();
+   reject(Error('El navegador no pudo cargar Google Sheets. Comprueba tu conexión y los permisos de lectura del documento.'));
+  };
+  document.head.appendChild(script);
+ });
+}
+async function syncOne(source){
+ const body=await loadGoogleSheetJSONP(source);
  return parseSheet(body,source);
 }
 let syncInFlight=false;
@@ -692,7 +740,7 @@ function renderInit(){ensureOfficialEvent();renderAll();}
 renderInit();switchTab('draw');openRafflePicker();
 document.getElementById('syncNow').onclick=()=>syncBases(true);
 document.getElementById('syncStatus').textContent='Actualización manual';
-document.getElementById('syncTime').textContent='Pulsa «Actualizar bases» cuando quieras consultar las versiones más recientes de Google Sheets.';
+document.getElementById('syncTime').textContent='Conexión directa y de solo lectura. Pulsa «Actualizar bases» para consultar Google Sheets; no hay actualización automática.';
 
 </script>
 
