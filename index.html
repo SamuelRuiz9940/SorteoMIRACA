@@ -82,7 +82,7 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
     <div class="row between"><span class="tag" id="syncStatus">Sin sincronizar</span><button class="secondary" id="syncNow">↻ Actualizar bases</button></div>
     <p class="muted small" id="syncTime">Sin consulta automática. Pulsa «Actualizar bases» cuando quieras actualizar los participantes.</p>
     <div class="notice">Conexión directa de solo lectura a Google Sheets. Consulta nombres, apellidos, iglesia, fecha y usa correo/cédula únicamente como claves temporales para deduplicar; esos campos no se muestran ni se guardan en la aplicación. Nunca modifica las hojas.</div>
-    <div class="field"><label>Base de datos</label><select id="sourceSelect"><option value="miraistas">Miraístas</option><option value="internos">Internos / voluntarios</option><option value="pastores">Líderes miraístas · lista fija</option><option value="soporteTecnico">Soporte técnico · lista fija</option></select></div>
+    <div class="field"><label>Base de datos</label><select id="sourceSelect"><option value="miraistas">Miraístas</option><option value="internos">Equipo institucional</option><option value="pastores">Líderes miraístas · lista fija</option><option value="soporteTecnico">Soporte técnico · lista fija</option></select></div>
     <div class="field"><label>Fuente</label><input value="Google Sheets · sincronización de solo lectura" disabled></div>
     <div class="notice">Las listas generales se consultan directamente desde las pestañas oficiales de Google Sheets. Las listas fijas de líderes miraístas y soporte técnico se mantienen según los nombres confirmados.</div>
     <div class="divider"></div>
@@ -108,7 +108,7 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
  <section id="tab-stats" class="hidden">
   <div class="layout">
    <div class="panel"><h2>Resumen de las bases</h2><div id="statsSummary" class="row"></div><div class="divider"></div><h3>Por categoría</h3><div id="categoryStats"></div></div>
-   <div class="panel"><h2>Participantes por iglesia</h2><div style="max-height:560px;overflow:auto"><table><thead><tr><th>Iglesia</th><th>Miraístas</th><th>Internos</th></tr></thead><tbody id="churchStats"></tbody></table></div></div>
+   <div class="panel"><h2>Participantes por iglesia</h2><div style="max-height:560px;overflow:auto"><table><thead><tr><th>Iglesia</th><th>Miraístas</th><th>Equipo institucional</th></tr></thead><tbody id="churchStats"></tbody></table></div></div>
   </div>
  </section>
  <section id="tab-draw" class="hidden">
@@ -331,12 +331,12 @@ function renderAll(){renderEvents();renderPeople();renderStages();renderHistory(
 function renderEvents(){
  const e=active();
  const stats=document.getElementById('eventStats');
- if(stats)stats.innerHTML=e?`<div class="stat"><b>${e.people.miraistas.length}</b><span>Miraístas</span></div><div class="stat"><b>${e.people.internos.length}</b><span>Internos</span></div><div class="stat"><b>${e.people.pastores.length}</b><span>Líderes miraístas</span></div><div class="stat"><b>${e.people.soporteTecnico.length}</b><span>Soporte técnico</span></div><div class="stat"><b>${e.stages.length}</b><span>Sorteos programados</span></div><div class="stat"><b>${e.history.length}</b><span>Resultados</span></div>`:'';
+ if(stats)stats.innerHTML=e?`<div class="stat"><b>${e.people.miraistas.length}</b><span>Miraístas</span></div><div class="stat"><b>${e.people.internos.length}</b><span>Equipo institucional</span></div><div class="stat"><b>${e.people.pastores.length}</b><span>Líderes miraístas</span></div><div class="stat"><b>${e.people.soporteTecnico.length}</b><span>Soporte técnico</span></div><div class="stat"><b>${e.stages.length}</b><span>Sorteos programados</span></div><div class="stat"><b>${e.history.length}</b><span>Resultados</span></div>`:'';
 }
 
 function renderPeople(){
  let e=active(),src=document.getElementById('sourceSelect')?.value||'miraistas';currentSource=src;
- const sourceNames={miraistas:'Miraístas',internos:'Internos / voluntarios',pastores:'Líderes miraístas · lista fija',soporteTecnico:'Soporte técnico · lista fija'};document.getElementById('sourceLabel').textContent='Base: '+(sourceNames[src]||src);
+ const sourceNames={miraistas:'Miraístas',internos:'Equipo institucional',pastores:'Líderes miraístas · lista fija',soporteTecnico:'Soporte técnico · lista fija'};document.getElementById('sourceLabel').textContent='Base: '+(sourceNames[src]||src);
  let cs=churches(src),filter=document.getElementById('churchFilter'),old=filter.value;filter.innerHTML='<option value="">Todas las iglesias</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');filter.value=cs.includes(old)?old:'';
  let arr=people(src).filter(p=>!filter.value||p.church===filter.value);
  document.getElementById('peopleCount').textContent=people(src).length+' participantes';
@@ -417,7 +417,7 @@ function renderDraw(){
  const status=document.getElementById('drawStatus');
  if(s){
   status.textContent=spinning?'La ruleta está girando…':
-   (wheelNames.length?`Etapa ${currentStage+1} de ${e.stages.length} · Base: ${{miraistas:'Miraístas',internos:'Internos',pastores:'Líderes miraístas · lista fija',soporteTecnico:'Soporte técnico · lista fija'}[s.source]||s.source} · ${s.drawn?.length||0} ganadores en esta rifa`
+   (wheelNames.length?`Etapa ${currentStage+1} de ${e.stages.length} · Base: ${{miraistas:'Miraístas',internos:'Equipo institucional',pastores:'Líderes miraístas · lista fija',soporteTecnico:'Soporte técnico · lista fija'}[s.source]||s.source} · ${s.drawn?.length||0} ganadores en esta rifa`
     :'Sorteo completado: no quedan participantes en esta rifa.');
  }else status.textContent='Selecciona una rifa para comenzar.';
  const winnerEl=document.getElementById('winnerName');
@@ -629,7 +629,7 @@ async function syncBases(showMessage=true){
   if(updated===2){
    status.textContent='Conectado a Google Sheets';
    status.style.background='#e5f5ed';status.style.color='#176344';
-   time.textContent='Última sincronización: '+now+' · Miraístas: '+e.people.miraistas.length+' · Internos/voluntarios: '+e.people.internos.length+' · Equipo institucional: '+e.people.internos.filter(p=>p.team).length+'.';
+   time.textContent='Última sincronización: '+now+' · Miraístas: '+e.people.miraistas.length+' · Equipo institucional: '+e.people.internos.length+'.';
   }else if(updated===1){
    status.textContent='Conexión parcial';
    status.style.background='#fff5dc';status.style.color='#825e14';
@@ -666,7 +666,7 @@ function eligible(e,s){
   }));
  }
  if(s.scope==='category'){
-  if(s.category==='institutional')list=list.filter(p=>p.team);
+  if(s.category==='institutional'){ /* Toda la pestaña institucional participa; no filtrar por la marca team. */ }
   else if(s.category==='pastor'||s.category==='technical')list=list.filter(p=>(p.localCategories||[]).includes(s.category));
  }
  // Exclusión local a esta rifa: un ganador puede participar en otra categoría o sede.
@@ -768,9 +768,9 @@ document.getElementById('exportResults').onclick=()=>{let e=active();if(!e)retur
 function renderStats(){
  const e=active(),m=e.people.miraistas||[],v=e.people.internos||[];
  const past=e.people.pastores||[],tech=e.people.soporteTecnico||[];
- const cards=[['Miraístas',m.length],['Internos',v.length],['Líderes miraístas · lista fija',past.length],['Soporte técnico · lista fija',tech.length],['Iglesias miraístas',new Set(m.map(p=>p.church)).size],['Iglesias internos',new Set(v.map(p=>p.church)).size],['Ganadores registrados',e.history.filter(h=>h.status==='winner'||h.status==='confirmed').length]];
+ const cards=[['Miraístas',m.length],['Equipo institucional',v.length],['Líderes miraístas · lista fija',past.length],['Soporte técnico · lista fija',tech.length],['Iglesias miraístas',new Set(m.map(p=>p.church)).size],['Iglesias equipo institucional',new Set(v.map(p=>p.church)).size],['Ganadores registrados',e.history.filter(h=>h.status==='winner'||h.status==='confirmed').length]];
  document.getElementById('statsSummary').innerHTML=cards.map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
- document.getElementById('categoryStats').innerHTML=`<div class="row between"><span>Equipo institucional</span><b>${v.filter(p=>p.team).length}</b></div><div class="row between"><span>Líderes miraístas · lista fija</span><b>${past.length}</b></div><div class="row between"><span>Soporte técnico · lista fija</span><b>${tech.length}</b></div><p class="muted small">Las listas fijas se mantienen separadas de las bases generales. Los ganadores se retiran únicamente de la rifa en la que resultan seleccionados.</p>`;
+ document.getElementById('categoryStats').innerHTML=`<div class="row between"><span>Equipo institucional</span><b>${v.length}</b></div><div class="row between"><span>Líderes miraístas · lista fija</span><b>${past.length}</b></div><div class="row between"><span>Soporte técnico · lista fija</span><b>${tech.length}</b></div><p class="muted small">Las listas fijas se mantienen separadas de las bases generales. Los ganadores se retiran únicamente de la rifa en la que resultan seleccionados.</p>`;
  const all=[...new Set([...m.map(p=>p.church),...v.map(p=>p.church)])].sort((a,b)=>a.localeCompare(b,'es'));
  document.getElementById('churchStats').innerHTML=all.map(c=>`<tr><td>${esc(c)}</td><td>${m.filter(p=>p.church===c).length}</td><td>${v.filter(p=>p.church===c).length}</td></tr>`).join('');
 }
