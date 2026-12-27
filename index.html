@@ -29,7 +29,7 @@ main{max-width:1380px;margin:22px auto;padding:0 18px}.tabs{display:flex;gap:8px
 .winner.winner-reveal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:min(560px,90vw);max-width:90%;margin:8px auto 12px;padding:16px 30px 19px;border:2px solid #f4d47e;border-radius:18px;background:linear-gradient(135deg,#fff4c9 0%,#f1d17b 22%,#fff9e6 50%,#e4bd58 100%);color:#092d69;text-shadow:0 2px 0 #fff8,0 5px 16px #6b4b0c35;box-shadow:0 0 0 5px #f5d77d28,0 12px 34px #0005;animation:winnerPop .8s cubic-bezier(.16,1.25,.3,1) both;overflow:visible}
 .winner.winner-reveal:before{content:"✦  GANADOR SELECCIONADO  ✦";font-size:clamp(10px,1.2vw,13px);letter-spacing:3px;font-weight:900;color:#795514;text-shadow:none}
 .winner.winner-reveal:after{content:"✦     ✧      ✦";position:absolute;left:0;right:0;top:-23px;color:#ffe28a;font-size:22px;letter-spacing:18px;text-shadow:0 2px 12px #ffdc72;animation:sparkle 1.8s ease-in-out infinite alternate}
-.winner.winner-reveal .winner-person{font-size:clamp(30px,4.5vw,56px);line-height:1.08;font-weight:950;letter-spacing:.2px;overflow-wrap:anywhere}
+.winner.winner-reveal .winner-church{display:block;margin-top:8px;font-size:clamp(14px,2vw,20px);font-weight:700;letter-spacing:.04em;color:#f8df9b;text-align:center}.winner-person{font-size:clamp(30px,4.5vw,56px);line-height:1.08;font-weight:950;letter-spacing:.2px;overflow-wrap:anywhere}
 .winner.winner-reveal .winner-number{font-size:12px;font-weight:800;color:#72551a;letter-spacing:1px}
 @keyframes winnerPop{0%{opacity:0;transform:translateY(28px) scale(.65);filter:blur(7px)}65%{opacity:1;transform:translateY(-5px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes sparkle{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
@@ -80,11 +80,11 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
    <div class="panel">
     <h2>Bases de participantes</h2>
     <div class="row between"><span class="tag" id="syncStatus">Sin sincronizar</span><button class="secondary" id="syncNow">↻ Actualizar bases</button></div>
-    <p class="muted small" id="syncTime">Se intentará actualizar automáticamente al abrir la aplicación.</p>
-    <div class="notice">Conexión de solo lectura. La aplicación nunca modifica, elimina ni escribe en Google Sheets. Para proteger a los participantes, usa hojas públicas depuradas que contengan únicamente los campos necesarios para los sorteos.</div>
+    <p class="muted small" id="syncTime">Sin consulta automática. Pulsa «Actualizar bases» cuando quieras actualizar los participantes.</p>
+    <div class="notice">Conexión directa de solo lectura a Google Sheets. Consulta nombres, apellidos, iglesia, fecha y usa correo/cédula únicamente como claves temporales para deduplicar; esos campos no se muestran ni se guardan en la aplicación. Nunca modifica las hojas.</div>
     <div class="field"><label>Base de datos</label><select id="sourceSelect"><option value="miraistas">Miraístas</option><option value="internos">Internos / voluntarios</option><option value="pastores">Pastores · lista fija</option><option value="soporteTecnico">Soporte técnico · lista fija</option></select></div>
     <div class="field"><label>Fuente</label><input value="Google Sheets · sincronización de solo lectura" disabled></div>
-    <div class="notice">Esta versión inicial importa CSV. En Excel puedes usar «Guardar como → CSV UTF-8». No cargues números de identificación, teléfonos ni correos: solo nombres, apellidos e iglesia.</div>
+    <div class="notice">Las listas generales se consultan directamente desde las pestañas oficiales de Google Sheets. Las listas fijas de pastores y soporte técnico se mantienen según los nombres confirmados.</div>
     <div class="divider"></div>
     <div class="small muted">Las bases se actualizan desde las hojas conectadas. No se permite editar registros desde esta aplicación.</div>
     <div class="hidden"><h3>Agregar participante manualmente</h3>
@@ -150,7 +150,7 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
  </div>
 
 </main>
-<footer>Aplicación local · Los datos permanecen en este navegador hasta exportar un respaldo.</footer>
+<footer>Aplicación MIRA Canadá · Bases oficiales en Google Sheets, conexión de solo lectura.</footer>
 
 <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 <div id="dialogRoot" class="hidden"></div>
@@ -162,34 +162,7 @@ body{background-image:linear-gradient(#f5f7fbeb,#f5f7fbeb),url('data:image/webp;
   <p>Selecciona la rifa que vas a realizar. Podrás cambiar a otra cuando lo necesites; cada ganador se retira únicamente de la rifa seleccionada.</p>
   <label>Selecciona una rifa precargada</label>
   <div id="rafflePickerList" class="raffle-picker-list">
-  <button type="button" class="raffle-choice active" data-index="0"><span class="raffle-num">01</span><span class="raffle-choice-copy">Edwin García – Alberta – Calgary<small>Iglesia · ALBERTA - CALGARY + LETHBRIDGE + RED DEER</small></span></button>
-  <button type="button" class="raffle-choice" data-index="1"><span class="raffle-num">02</span><span class="raffle-choice-copy">Carlos González – Alberta – Edmonton<small>Iglesia · ALBERTA - EDMONTON</small></span></button>
-  <button type="button" class="raffle-choice" data-index="2"><span class="raffle-num">03</span><span class="raffle-choice-copy">Mauricio Valencia – British Columbia – Vancouver<small>Iglesia · VANCOUVER</small></span></button>
-  <button type="button" class="raffle-choice" data-index="3"><span class="raffle-num">04</span><span class="raffle-choice-copy">Víctor Hoyos – British Columbia – Victoria<small>Iglesia · BRITISH COLUMBIA - VICTORIA</small></span></button>
-  <button type="button" class="raffle-choice" data-index="4"><span class="raffle-num">05</span><span class="raffle-choice-copy">Luis Beltrán – New Brunswick – Moncton<small>Iglesia · NEW BRUNSWICK - MONCTON</small></span></button>
-  <button type="button" class="raffle-choice" data-index="5"><span class="raffle-num">06</span><span class="raffle-choice-copy">César Guerrero – Ontario – Hamilton<small>Iglesia · ONTARIO  - HAMILTON + ONTARIO - HAMILTON</small></span></button>
-  <button type="button" class="raffle-choice" data-index="6"><span class="raffle-num">07</span><span class="raffle-choice-copy">Jorge Fonseca – Ontario – Kitchener<small>Iglesia · ONTARIO  - KITCHENER + ONTARIO - KITCHENER</small></span></button>
-  <button type="button" class="raffle-choice" data-index="7"><span class="raffle-num">08</span><span class="raffle-choice-copy">Didier Torres – Ontario – London<small>Iglesia · ONTARIO - LONDON</small></span></button>
-  <button type="button" class="raffle-choice" data-index="8"><span class="raffle-num">09</span><span class="raffle-choice-copy">Guido Herrera – Ontario – Mississauga<small>Iglesia · ONTARIO - MISSISSAUGA</small></span></button>
-  <button type="button" class="raffle-choice" data-index="9"><span class="raffle-num">10</span><span class="raffle-choice-copy">Fernando Triana – Ontario – St Catharines<small>Iglesia · ONTARIO - ST CATHARINES</small></span></button>
-  <button type="button" class="raffle-choice" data-index="10"><span class="raffle-num">11</span><span class="raffle-choice-copy">Carmen Molina – Ontario – Toronto<small>Iglesia · ONTARIO - TORONTO + ONTARIO - SCARBOROUGH</small></span></button>
-  <button type="button" class="raffle-choice" data-index="11"><span class="raffle-num">12</span><span class="raffle-choice-copy">Wilder Ramírez – Quebec – Drummondville<small>Iglesia · QUEBEC - DRUMMONDVILLE</small></span></button>
-  <button type="button" class="raffle-choice" data-index="12"><span class="raffle-num">13</span><span class="raffle-choice-copy">Wilder Ramírez – Quebec – Victoriaville<small>Iglesia · QUEBEC - VICTORIAVILLE</small></span></button>
-  <button type="button" class="raffle-choice" data-index="13"><span class="raffle-num">14</span><span class="raffle-choice-copy">Juan Carlos Moscoso – Quebec – Gatineau<small>Iglesia · QUEBEC - GATINEAU</small></span></button>
-  <button type="button" class="raffle-choice" data-index="14"><span class="raffle-num">15</span><span class="raffle-choice-copy">Nicolás Palomino – Quebec – Granby<small>Iglesia · QUEBEC - GRANBY</small></span></button>
-  <button type="button" class="raffle-choice" data-index="15"><span class="raffle-num">16</span><span class="raffle-choice-copy">Miguel Valderrama – Quebec – Montreal<small>Iglesia · QUEBEC - MONTREAL + QUEBEC - MONTREAL WEST ISLAND + QUEBEC - BOIS-DES-FILION</small></span></button>
-  <button type="button" class="raffle-choice" data-index="16"><span class="raffle-num">17</span><span class="raffle-choice-copy">Óscar Lozano – Quebec – Quebec<small>Iglesia · QUEBEC - QUEBEC + SAINT-GEORGES</small></span></button>
-  <button type="button" class="raffle-choice" data-index="17"><span class="raffle-num">18</span><span class="raffle-choice-copy">Alberto Galvis – Quebec – Saint-Hyacinthe<small>Iglesia · QUEBEC - SAINT HYACINTHE</small></span></button>
-  <button type="button" class="raffle-choice" data-index="18"><span class="raffle-num">19</span><span class="raffle-choice-copy">Elber Torres – Quebec – Sherbrooke<small>Iglesia · QUEBEC - SHERBROOKE</small></span></button>
-  <button type="button" class="raffle-choice" data-index="19"><span class="raffle-num">20</span><span class="raffle-choice-copy">Luis González – Quebec – Sur de Montreal<small>Iglesia · QUEBEC - SUR DE MONTREAL + QUEBEC - SAINT-JEAN-SUR-RICHELIEU</small></span></button>
-  <button type="button" class="raffle-choice" data-index="20"><span class="raffle-num">21</span><span class="raffle-choice-copy">Raúl Hernández – Quebec – Trois-Rivières<small>Iglesia · QUEBEC - TROIS RIVIERES</small></span></button>
-  <button type="button" class="raffle-choice" data-index="21"><span class="raffle-num">22</span><span class="raffle-choice-copy">Equipo institucional – $150 (1)<small>Rifa institucional · Equipo institucional</small></span></button>
-  <button type="button" class="raffle-choice" data-index="22"><span class="raffle-num">23</span><span class="raffle-choice-copy">Equipo institucional – $150 (2)<small>Rifa institucional · Equipo institucional</small></span></button>
-  <button type="button" class="raffle-choice" data-index="23"><span class="raffle-num">24</span><span class="raffle-choice-copy">Equipo institucional – $200<small>Rifa institucional · Equipo institucional</small></span></button>
-  <button type="button" class="raffle-choice" data-index="24"><span class="raffle-num">25</span><span class="raffle-choice-copy">Voluntarios e internos – Sorteo general<small>Sorteo general · Base de internos</small></span></button>
-  <button type="button" class="raffle-choice" data-index="25"><span class="raffle-num">26</span><span class="raffle-choice-copy">Gran sorteo nacional – $250<small>Sorteo nacional · Base de miraístas</small></span></button>
-  <button type="button" class="raffle-choice" data-index="26"><span class="raffle-num">27</span><span class="raffle-choice-copy">Sorteo privado – Pastores (lista fija)<small>Lista fija · 27 participantes</small></span></button>
-  <button type="button" class="raffle-choice" data-index="27"><span class="raffle-num">28</span><span class="raffle-choice-copy">Sorteo privado – Soporte técnico del evento<small>Lista fija · 9 participantes</small></span></button>
+  <button type="button" class="raffle-choice active" data-index="0"><span class="raffle-num">01</span><span class="raffle-choice-copy">Edwin García – Alberta – Calgary<small>Iglesia · ALBERTA - CALGARY + LETHBRIDGE + RED DEER</small></span></button><button type="button" class="raffle-choice" data-index="1"><span class="raffle-num">02</span><span class="raffle-choice-copy">Carlos González – Alberta – Edmonton<small>Iglesia · ALBERTA - EDMONTON</small></span></button><button type="button" class="raffle-choice" data-index="2"><span class="raffle-num">03</span><span class="raffle-choice-copy">Mauricio Valencia – British Columbia – Vancouver<small>Iglesia · VANCOUVER</small></span></button><button type="button" class="raffle-choice" data-index="3"><span class="raffle-num">04</span><span class="raffle-choice-copy">Víctor Hoyos – British Columbia – Victoria<small>Iglesia · BRITISH COLUMBIA - VICTORIA</small></span></button><button type="button" class="raffle-choice" data-index="4"><span class="raffle-num">05</span><span class="raffle-choice-copy">Luis Beltrán – New Brunswick – Moncton<small>Iglesia · NEW BRUNSWICK - MONCTON</small></span></button><button type="button" class="raffle-choice" data-index="5"><span class="raffle-num">06</span><span class="raffle-choice-copy">César Guerrero – Ontario – Hamilton<small>Iglesia · ONTARIO  - HAMILTON + ONTARIO - HAMILTON</small></span></button><button type="button" class="raffle-choice" data-index="6"><span class="raffle-num">07</span><span class="raffle-choice-copy">Jorge Fonseca – Ontario – Kitchener<small>Iglesia · ONTARIO  - KITCHENER + ONTARIO - KITCHENER</small></span></button><button type="button" class="raffle-choice" data-index="7"><span class="raffle-num">08</span><span class="raffle-choice-copy">Didier Torres – Ontario – London<small>Iglesia · ONTARIO - LONDON</small></span></button><button type="button" class="raffle-choice" data-index="8"><span class="raffle-num">09</span><span class="raffle-choice-copy">Guido Herrera – Ontario – Mississauga<small>Iglesia · ONTARIO - MISSISSAUGA</small></span></button><button type="button" class="raffle-choice" data-index="9"><span class="raffle-num">10</span><span class="raffle-choice-copy">Fernando Triana – Ontario – St Catharines<small>Iglesia · ONTARIO - ST CATHARINES</small></span></button><button type="button" class="raffle-choice" data-index="10"><span class="raffle-num">11</span><span class="raffle-choice-copy">Carmen Molina – Ontario – Toronto<small>Iglesia · ONTARIO - TORONTO + ONTARIO - SCARBOROUGH</small></span></button><button type="button" class="raffle-choice" data-index="11"><span class="raffle-num">12</span><span class="raffle-choice-copy">Wilder Ramírez – Quebec – Drummondville<small>Iglesia · QUEBEC - DRUMMONDVILLE</small></span></button><button type="button" class="raffle-choice" data-index="12"><span class="raffle-num">13</span><span class="raffle-choice-copy">Wilder Ramírez – Quebec – Victoriaville<small>Iglesia · QUEBEC - VICTORIAVILLE</small></span></button><button type="button" class="raffle-choice" data-index="13"><span class="raffle-num">14</span><span class="raffle-choice-copy">Juan Carlos Moscoso – Quebec – Gatineau<small>Iglesia · QUEBEC - GATINEAU</small></span></button><button type="button" class="raffle-choice" data-index="14"><span class="raffle-num">15</span><span class="raffle-choice-copy">Nicolás Palomino – Quebec – Granby<small>Iglesia · QUEBEC - GRANBY</small></span></button><button type="button" class="raffle-choice" data-index="15"><span class="raffle-num">16</span><span class="raffle-choice-copy">Miguel Valderrama – Quebec – Montreal<small>Iglesia · QUEBEC - MONTREAL + QUEBEC - BOIS-DES-FILION</small></span></button><button type="button" class="raffle-choice" data-index="16"><span class="raffle-num">17</span><span class="raffle-choice-copy">Óscar Lozano – Quebec – Quebec<small>Iglesia · QUEBEC - QUEBEC + SAINT-GEORGES</small></span></button><button type="button" class="raffle-choice" data-index="17"><span class="raffle-num">18</span><span class="raffle-choice-copy">Alberto Galvis – Quebec – Saint-Hyacinthe<small>Iglesia · QUEBEC - SAINT HYACINTHE</small></span></button><button type="button" class="raffle-choice" data-index="18"><span class="raffle-num">19</span><span class="raffle-choice-copy">Elber Torres – Quebec – Sherbrooke<small>Iglesia · QUEBEC - SHERBROOKE</small></span></button><button type="button" class="raffle-choice" data-index="19"><span class="raffle-num">20</span><span class="raffle-choice-copy">Luis Alejandro González – Quebec – Sur de Montreal<small>Iglesia · QUEBEC - SUR DE MONTREAL + QUEBEC - SAINT-JEAN-SUR-RICHELIEU</small></span></button><button type="button" class="raffle-choice" data-index="20"><span class="raffle-num">21</span><span class="raffle-choice-copy">Raúl Hernández – Quebec – Trois-Rivières<small>Iglesia · QUEBEC - TROIS RIVIERES</small></span></button><button type="button" class="raffle-choice" data-index="21"><span class="raffle-num">22</span><span class="raffle-choice-copy">Michael Rosa – Quebec – Montreal West Island<small>Iglesia · QUEBEC - MONTREAL WEST ISLAND</small></span></button><button type="button" class="raffle-choice" data-index="22"><span class="raffle-num">23</span><span class="raffle-choice-copy">Equipo institucional – $150 (1)<small>Rifa institucional · Equipo institucional</small></span></button><button type="button" class="raffle-choice" data-index="23"><span class="raffle-num">24</span><span class="raffle-choice-copy">Equipo institucional – $150 (2)<small>Rifa institucional · Equipo institucional</small></span></button><button type="button" class="raffle-choice" data-index="24"><span class="raffle-num">25</span><span class="raffle-choice-copy">Equipo institucional – $200<small>Rifa institucional · Equipo institucional</small></span></button><button type="button" class="raffle-choice" data-index="25"><span class="raffle-num">26</span><span class="raffle-choice-copy">Gran sorteo nacional – $250<small>Sorteo nacional · Base de miraístas</small></span></button><button type="button" class="raffle-choice" data-index="26"><span class="raffle-num">27</span><span class="raffle-choice-copy">Sorteo líderes miraístas<small>Lista fija · 27 participantes</small></span></button><button type="button" class="raffle-choice" data-index="27"><span class="raffle-num">28</span><span class="raffle-choice-copy">Sorteo soporte técnico del evento<small>Lista fija · 9 participantes</small></span></button>
  </div>
   <div class="picker-detail" id="rafflePickerDetail">Selecciona una rifa para ver sus detalles.</div>
   <button id="rafflePickerGo" class="gold picker-go">ABRIR ESTE SORTEO</button>
@@ -222,20 +195,19 @@ const INITIAL_SNAPSHOT={"miraistas":[{"id":"addda1892e6ce983","first":"Juan Carl
 const FIXED_PASTORS=[["Edwin","García"],["Carlos","González"],["Mauricio","Valencia"],["Víctor","Hoyos"],["Luis","Beltrán"],["César","Guerrero"],["Jorge","Fonseca"],["Didier","Torres"],["Guido","Herrera"],["Fernando","Triana"],["Carmen","Molina"],["Wilder","Ramírez"],["Juan Carlos","Moscoso"],["Nicolás","Palomino"],["Miguel","Valderrama"],["Óscar","Lozano"],["Alberto","Galvis"],["Elber","Torres"],["Luis Alejandro","González"],["Raúl","Hernández"],["Michael","Rosa"],["Alexander","Ramírez"],["Julián","Sepúlveda"],["Carolina","Silva"],["Cristian","Aristizábal"],["Andrés","Amaya"],["Jaimie","Gavinho"]];
 const FIXED_TECHNICAL=[["Samuel","Ruiz Hernandez","QUEBEC - BOIS-DES-FILION"],["Andrés Felipe","Escobar Fernández","QUEBEC - MONTREAL"],["Luis Alejandro","González Muñoz","QUEBEC - SUR DE MONTREAL"],["Mauricio","Valencia","BRITISH COLUMBIA - VANCOUVER (NEW WESTMINSTER)"],["Edwin Derle","García Ramírez","ALBERTA - CALGARY"],["Cristhian","Montealegre","QUEBEC - MONTREAL"],["Didier","Torres","ONTARIO - LONDON"],["Carmen","Molina","ONTARIO - TORONTO"],["Julián David","Lozano Corredor","QUEBEC - MONTREAL"]];
 const SOURCES={
- miraistas:"",
- internos:""
+ miraistas:"https://docs.google.com/spreadsheets/d/1u2mdVyLGKpbhsIPLsWw4hvMy02rvD_Q8cfEwTKKefp/gviz/tq?tqx=out:csv&gid=1184577050&headers=1&tq=select%20A%2CB%2CC%2CD%2CI%2CM",
+ internos:"https://docs.google.com/spreadsheets/d/17pBYkDmpdrma2xw1SLUYmHLXcY82Whp4OX8GFROhN0E/gviz/tq?tqx=out:csv&gid=773792637&headers=1&tq=select%20A%2CD%2CE%2CF%2CJ%2CN%2CP"
 };
-const SCHEDULE=[["Alberta – Calgary", "Lethbridge – Red Deer", "Edwin García", "ALBERTA - CALGARY", ["ALBERTA - CALGARY", "LETHBRIDGE", "RED DEER"]], ["Alberta – Edmonton", "", "Carlos González", "ALBERTA - EDMONTON", ["ALBERTA - EDMONTON"]], ["British Columbia – Vancouver", "", "Mauricio Valencia", "BRITISH COLUMBIA  - VANCOUVER (NEW WESTMINSTER)", ["VANCOUVER"]], ["British Columbia – Victoria", "", "Víctor Hoyos", "BRITISH COLUMBIA - VICTORIA", ["BRITISH COLUMBIA - VICTORIA"]], ["New Brunswick – Moncton", "", "Luis Beltrán", "NEW BRUNSWICK - MONCTON", ["NEW BRUNSWICK - MONCTON"]], ["Ontario – Hamilton", "", "César Guerrero", "ONTARIO  - HAMILTON", ["ONTARIO  - HAMILTON", "ONTARIO - HAMILTON"]], ["Ontario – Kitchener", "", "Jorge Fonseca", "ONTARIO  - KITCHENER", ["ONTARIO  - KITCHENER", "ONTARIO - KITCHENER"]], ["Ontario – London", "", "Didier Torres", "ONTARIO - LONDON", ["ONTARIO - LONDON"]], ["Ontario – Mississauga", "", "Guido Herrera", "ONTARIO - MISSISSAUGA", ["ONTARIO - MISSISSAUGA"]], ["Ontario – St Catharines", "", "Fernando Triana", "ONTARIO - ST CATHARINES", ["ONTARIO - ST CATHARINES"]], ["Ontario – Toronto", "Scarborough", "Carmen Molina", "ONTARIO - TORONTO", ["ONTARIO - TORONTO", "ONTARIO - SCARBOROUGH"]], ["Quebec – Drummondville", "", "Wilder Ramírez", "QUEBEC - DRUMMONDVILLE", ["QUEBEC - DRUMMONDVILLE"]], ["Quebec – Victoriaville", "", "Wilder Ramírez", "QUEBEC - VICTORIAVILLE", ["QUEBEC - VICTORIAVILLE"]], ["Quebec – Gatineau", "", "Juan Carlos Moscoso", "QUEBEC - GATINEAU", ["QUEBEC - GATINEAU"]], ["Quebec – Granby", "", "Nicolás Palomino", "QUEBEC - GRANBY", ["QUEBEC - GRANBY"]], ["Quebec – Montreal", "West Island – Bois-des-Filion", "Miguel Valderrama", "QUEBEC - MONTREAL", ["QUEBEC - MONTREAL", "QUEBEC - MONTREAL WEST ISLAND", "QUEBEC - BOIS-DES-FILION"]], ["Quebec – Quebec", "Saint-Georges", "Óscar Lozano", "QUEBEC - QUEBEC", ["QUEBEC - QUEBEC", "SAINT-GEORGES"]], ["Quebec – Saint-Hyacinthe", "", "Alberto Galvis", "QUEBEC - SAINT HYACINTHE", ["QUEBEC - SAINT HYACINTHE"]], ["Quebec – Sherbrooke", "", "Elber Torres", "QUEBEC - SHERBROOKE", ["QUEBEC - SHERBROOKE"]], ["Quebec – Sur de Montreal", "Saint-Jean-sur-Richelieu", "Luis González", "QUEBEC - SUR DE MONTREAL", ["QUEBEC - SUR DE MONTREAL", "QUEBEC - SAINT-JEAN-SUR-RICHELIEU"]], ["Quebec – Trois-Rivières", "", "Raúl Hernández", "QUEBEC - TROIS RIVIERES", ["QUEBEC - TROIS RIVIERES"]]];
+const SCHEDULE=[["Alberta – Calgary","Lethbridge – Red Deer","Edwin García","ALBERTA - CALGARY",["ALBERTA - CALGARY","LETHBRIDGE","RED DEER"]],["Alberta – Edmonton","","Carlos González","ALBERTA - EDMONTON",["ALBERTA - EDMONTON"]],["British Columbia – Vancouver","","Mauricio Valencia","BRITISH COLUMBIA - VANCOUVER (NEW WESTMINSTER)",["VANCOUVER"]],["British Columbia – Victoria","","Víctor Hoyos","BRITISH COLUMBIA - VICTORIA",["BRITISH COLUMBIA - VICTORIA"]],["New Brunswick – Moncton","","Luis Beltrán","NEW BRUNSWICK - MONCTON",["NEW BRUNSWICK - MONCTON"]],["Ontario – Hamilton","","César Guerrero","ONTARIO - HAMILTON",["ONTARIO - HAMILTON","ONTARIO  - HAMILTON"]],["Ontario – Kitchener","","Jorge Fonseca","ONTARIO - KITCHENER",["ONTARIO - KITCHENER","ONTARIO  - KITCHENER"]],["Ontario – London","","Didier Torres","ONTARIO - LONDON",["ONTARIO - LONDON"]],["Ontario – Mississauga","","Guido Herrera","ONTARIO - MISSISSAUGA",["ONTARIO - MISSISSAUGA"]],["Ontario – St Catharines","","Fernando Triana","ONTARIO - ST CATHARINES",["ONTARIO - ST CATHARINES"]],["Ontario – Toronto","Scarborough","Carmen Molina","ONTARIO - TORONTO",["ONTARIO - TORONTO","ONTARIO - SCARBOROUGH"]],["Quebec – Drummondville","","Wilder Ramírez","QUEBEC - DRUMMONDVILLE",["QUEBEC - DRUMMONDVILLE"]],["Quebec – Victoriaville","","Wilder Ramírez","QUEBEC - VICTORIAVILLE",["QUEBEC - VICTORIAVILLE"]],["Quebec – Gatineau","","Juan Carlos Moscoso","QUEBEC - GATINEAU",["QUEBEC - GATINEAU"]],["Quebec – Granby","","Nicolás Palomino","QUEBEC - GRANBY",["QUEBEC - GRANBY"]],["Quebec – Montreal","Bois-des-Filion","Miguel Valderrama","QUEBEC - MONTREAL",["QUEBEC - MONTREAL","QUEBEC - BOIS-DES-FILION"]],["Quebec – Quebec","Saint-Georges","Óscar Lozano","QUEBEC - QUEBEC",["QUEBEC - QUEBEC","SAINT-GEORGES"]],["Quebec – Saint-Hyacinthe","","Alberto Galvis","QUEBEC - SAINT HYACINTHE",["QUEBEC - SAINT HYACINTHE"]],["Quebec – Sherbrooke","","Elber Torres","QUEBEC - SHERBROOKE",["QUEBEC - SHERBROOKE"]],["Quebec – Sur de Montreal","Saint-Jean-sur-Richelieu","Luis Alejandro González","QUEBEC - SUR DE MONTREAL",["QUEBEC - SUR DE MONTREAL","QUEBEC - SAINT-JEAN-SUR-RICHELIEU"]],["Quebec – Trois-Rivières","","Raúl Hernández","QUEBEC - TROIS RIVIERES",["QUEBEC - TROIS RIVIERES"]],["Quebec – Montreal West Island","","Michael Rosa","QUEBEC - MONTREAL WEST ISLAND",["QUEBEC - MONTREAL WEST ISLAND"]]];
 const FIXED_EVENT_ID='mira-canada-event-2026';
 function buildFixedEvent(){
  const stages=SCHEDULE.map((x,i)=>({id:'church-'+(i+1),name:x[2]+' – '+x[0],source:'miraistas',scope:'church',churches:x[4],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'church',presenter:x[2]}));
  stages.push({id:'institutional-150-a',name:'Equipo institucional – $150 (1)',source:'internos',scope:'category',category:'institutional',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'institutional'});
  stages.push({id:'institutional-150-b',name:'Equipo institucional – $150 (2)',source:'internos',scope:'category',category:'institutional',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'institutional'});
  stages.push({id:'institutional-200',name:'Equipo institucional – $200',source:'internos',scope:'category',category:'institutional',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'institutional'});
- stages.push({id:'volunteers-general',name:'Voluntarios e internos – Sorteo general',source:'internos',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'volunteers'});
  stages.push({id:'national-250',name:'Gran sorteo nacional – $250',source:'miraistas',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'national'});
- stages.push({id:'pastors',name:'Sorteo privado – Pastores (lista fija)',source:'pastores',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'private'});
- stages.push({id:'technical',name:'Sorteo privado – Soporte técnico del evento',source:'soporteTecnico',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'private'});
+ stages.push({id:'pastors',name:'Sorteo líderes miraístas',source:'pastores',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'private'});
+ stages.push({id:'technical',name:'Sorteo soporte técnico del evento',source:'soporteTecnico',scope:'national',churches:[],winnerCount:1,repeatRule:'event',drawn:[],absent:[],kind:'private'});
  const pastores=FIXED_PASTORS.map((p,i)=>({id:'fixed-pastor-'+(i+1),first:p[0],last:p[1],church:'Lista fija de pastores',team:false,localCategories:['pastor']}));
  const soporteTecnico=FIXED_TECHNICAL.map((p,i)=>({id:'fixed-soporte-'+(i+1),first:p[0],last:p[1],church:p[2],team:false,localCategories:['technical']}));
  return {id:FIXED_EVENT_ID,name:'MIRA Canadá',people:{miraistas:INITIAL_SNAPSHOT.miraistas,internos:INITIAL_SNAPSHOT.internos,pastores,soporteTecnico},stages,history:[],created:new Date().toISOString(),sync:{}};
@@ -274,14 +246,23 @@ function load(){
   const old=saved?.events?.find(e=>e.id===FIXED_EVENT_ID)||saved?.events?.[0];
   const fresh=buildFixedEvent();
   if(old){
-   fresh.history=Array.isArray(old.history)?old.history:[];
+   fresh.history=Array.isArray(old.history)?old.history.filter(h=>norm(h.stage||'')!=='voluntarios e internos sorteo general'):[];
    fresh.stages=fresh.stages.map(st=>{
     const prev=(old.stages||[]).find(x=>x.id===st.id);
-    // Keep results only when the raffle still uses the same participant source.
-    // This clears old pastor/technical filters once, then preserves their new draws on reload.
+    // Preserve draws for unchanged raffle IDs.
     if(prev&&prev.source===st.source)return {...st,drawn:prev.drawn||[],absent:prev.absent||[],lastWinner:prev.lastWinner||null};
     return st;
    });
+   // The old Montreal raffle also included West Island. Move any West Island winners
+   // already drawn there into the new standalone #22 raffle, preventing a second win.
+   const oldMontreal=(old.stages||[]).find(x=>x.id==='church-16');
+   const westStage=fresh.stages.find(x=>x.id==='church-22');
+   if(oldMontreal&&westStage){
+    const moved=(oldMontreal.drawn||[]).filter(x=>norm(x.church||'').includes('montrealwestisland'));
+    const seen=new Set((westStage.drawn||[]).map(x=>x.personId));
+    westStage.drawn=[...(westStage.drawn||[]),...moved.filter(x=>!seen.has(x.personId))];
+    if(oldMontreal.lastWinner&&norm(oldMontreal.lastWinner.church||'').includes('montrealwestisland'))westStage.lastWinner=oldMontreal.lastWinner;
+   }
    const oldPeople=old.people||{};
    fresh.people.miraistas=oldPeople.miraistas?.length?oldPeople.miraistas:fresh.people.miraistas;
    const oldInternos=Array.isArray(oldPeople.internos)?oldPeople.internos:[];
@@ -399,7 +380,8 @@ function renderDraw(){
  const winner=s?.lastWinner;
  if(winner){
   winnerEl.classList.add('winner-reveal');
-  winnerEl.innerHTML=`<span class="winner-number">NÚMERO ${winner.number||''}</span><span class="winner-person">${esc(((winner.first||'')+' '+(winner.last||'')).trim())}</span>`;
+  const showWinnerChurch=(s?.source==='internos'||s?.kind==='national')&&winner.church;
+  winnerEl.innerHTML=`<span class="winner-number">NÚMERO ${winner.number||''}</span><span class="winner-person">${esc(((winner.first||'')+' '+(winner.last||'')).trim())}</span>${showWinnerChurch?`<span class="winner-church">Iglesia: ${esc(winner.church)}</span>`:''}`;
  }else{
   winnerEl.classList.remove('winner-reveal');
   winnerEl.textContent='¡Mucha suerte!';
@@ -419,56 +401,123 @@ function parseCSV(text){
  }
  row.push(v);if(row.some(x=>x.trim()))out.push(row);return out;
 }
+function stableLocalId(value){
+ let a=2166136261,b=2246822519;
+ for(let i=0;i<value.length;i++){
+  const c=value.charCodeAt(i);
+  a=Math.imul(a^c,16777619);
+  b=Math.imul(b^c,3266489917);
+ }
+ return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
+}
 function parseSheet(text,source){
- const rows=parseCSV(text);if(rows.length<2)throw Error('La hoja no contiene registros.');
- const heads=rows[0].map(norm),find=(keys)=>heads.findIndex(h=>keys.some(k=>h.includes(k)));
- const iFirst=find(['nombres','nombre']),iLast=find(['apellidos','apellido']),iChurch=find(['iglesia']),iDate=find(['marcatemporal','horodatage','timestamp','fecharegistro']);
+ const rows=parseCSV(text);
+ if(rows.length<2)throw Error('La pestaña no contiene registros o no está compartida.');
+ const heads=rows[0].map(norm);
+ const find=keys=>heads.findIndex(h=>keys.some(k=>h.includes(k)));
+ const iFirst=find(['nombres','nombre']);
+ const iLast=find(['apellidos','apellido']);
+ const iChurch=find(['iglesia']);
+ const iDate=find(['marcatemporal','horodatage','timestamp','fecharegistro']);
  const iEmail=find(['correo','email','direcciondecorreoelectronico']);
  const iCedula=find(['numerodecedula','ceduladeciudadania']);
- const iTeam=find(['hacerpartedelequipoinstitucional','equipoinstitucional']);
- if(iFirst<0||iLast<0||iChurch<0)throw Error('No se reconocieron las columnas Nombres, Apellidos e Iglesia.');
+ const iTeam=find(['hacerpartedeequipoinstitucional','equipoinstitucional']);
+ if(iFirst<0||iLast<0||iChurch<0)throw Error('No se reconocieron los encabezados. Revisa el GID de la pestaña.');
+
+ // Preserve the existing local IDs for people already in the event so previous winners
+ // remain excluded after the first live synchronization.
+ const prior=[...(INITIAL_SNAPSHOT[source]||[]),...((active()?.people?.[source])||[])];
+ const priorByIdentity=new Map(),priorByName=new Map(),ambiguousNames=new Set();
+ for(const p of prior){
+  const identity=norm(p.first)+'|'+norm(p.last)+'|'+norm(p.church);
+  const nameKey=norm(p.first)+'|'+norm(p.last);
+  priorByIdentity.set(identity,p.id);
+  if(priorByName.has(nameKey)&&priorByName.get(nameKey)!==p.id)ambiguousNames.add(nameKey);
+  else priorByName.set(nameKey,p.id);
+ }
  const map=new Map();
  for(const r of rows.slice(1)){
   const first=(r[iFirst]||'').trim(),last=(r[iLast]||'').trim(),church=(r[iChurch]||'').trim();
   if(!first||!last||!church)continue;
+  const identity=norm(first)+'|'+norm(last)+'|'+norm(church);
+  const nameKey=norm(first)+'|'+norm(last);
   const email=iEmail>=0?(r[iEmail]||'').trim().toLowerCase():'';
   const cedula=iCedula>=0?(r[iCedula]||'').replace(/\D/g,''):'';
-  const key=cedula?'ced:'+cedula:email?'mail:'+email:'name:'+norm(first)+'|'+norm(last)+'|'+norm(church);
+  const dedupeKey=cedula?'ced:'+cedula:email?'mail:'+email:'name:'+identity;
   const rawDate=iDate>=0?(r[iDate]||'').trim():'';
-  const parsed=Date.parse(rawDate.replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/,'$2/$1/$3'));
-  const ts=Number.isFinite(parsed)?parsed:0;
-  const team=iTeam>=0?/^si$/i.test((r[iTeam]||'').trim()):false;
-  const p={id:source+':'+key,first,last,church,updated:rawDate,updatedTs:ts,team,categoryFlags:[]};
-  if(source==='internos'&&team)p.categoryFlags.push('institutional');
-  const old=map.get(key);
-  if(!old||p.updatedTs>=old.updatedTs)map.set(key,p);
+  let ts=0;
+  const m=rawDate.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m)ts=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0)).getTime();
+  else {const parsed=Date.parse(rawDate);if(Number.isFinite(parsed))ts=parsed;}
+  const team=iTeam>=0?/^(si|sí|yes|oui|true|1|x)$/i.test((r[iTeam]||'').trim()):false;
+  const stableId=priorByIdentity.get(identity)||(!ambiguousNames.has(nameKey)?priorByName.get(nameKey):null)||source+':'+stableLocalId(dedupeKey);
+  const person={
+   id:stableId,first,last,church,updated:rawDate,updatedTs:ts,team,
+   localCategories:team&&source==='internos'?['institutional']:[]
+  };
+  const old=map.get(dedupeKey);
+  if(!old||person.updatedTs>=old.updatedTs)map.set(dedupeKey,person);
  }
  return [...map.values()];
 }
 async function syncOne(source){
- const response=await fetch(SOURCES[source],{cache:'no-store'});
- if(!response.ok)throw Error('HTTP '+response.status);
- return parseSheet(await response.text(),source);
+ const url=SOURCES[source]+'&_='+Date.now();
+ const response=await fetch(url,{cache:'no-store',credentials:'omit'});
+ if(!response.ok)throw Error('Google Sheets respondió HTTP '+response.status+'.');
+ const body=await response.text();
+ if(/^\s*</.test(body)||/accounts\.google\.com|ServiceLogin/i.test(body.slice(0,1200))){
+  throw Error('Google Sheets no permitió leer la pestaña. Activa «Cualquier persona con el enlace – Lector».');
+ }
+ return parseSheet(body,source);
 }
+let syncInFlight=false;
 async function syncBases(showMessage=true){
+ if(syncInFlight)return;
+ syncInFlight=true;
  const e=active();
  const status=document.getElementById('syncStatus'),time=document.getElementById('syncTime');
- const ready=Boolean(SOURCES.miraistas&&SOURCES.internos);
- if(!ready){
-  status.textContent='Copia local cargada';status.style.background='#e5f5ed';status.style.color='#176344';
-  time.textContent='Datos locales importados · '+(e?.people?.internos?.length||0)+' internos · '+(e?.people?.internos||[]).filter(p=>(p.localCategories||[]).includes('technical')).length+' técnicos · '+(e?.people?.internos||[]).filter(p=>(p.localCategories||[]).includes('pastor')).length+' pastores/esposas · '+new Date().toLocaleString('es-CA')+' · Sincronización automática pendiente.';
-  if(showMessage)showToast('La copia local está lista. Para sincronización automática necesitamos URL de vistas que no expongan datos privados.','warning','Sincronización pendiente');
-  return;
- }
- status.textContent='Actualizando…';
- const results=await Promise.allSettled([syncOne('miraistas'),syncOne('internos')]);
- let updated=0,errors=[];
- results.forEach((r,i)=>{const src=i===0?'miraistas':'internos';if(r.status==='fulfilled'){e.people[src]=r.value;updated++;e.sync[src]=new Date().toISOString()}else errors.push((src==='miraistas'?'Miraístas':'Internos')+': '+r.reason.message)});
- if(updated){save();status.textContent=errors.length?'Actualización parcial':'Bases actualizadas';time.textContent='Última consulta: '+new Date().toLocaleString('es-CA')+(errors.length?' · '+errors.join(' | '):'')}
- else{status.textContent='Sin conexión · copia local';time.textContent='No se pudo actualizar. Se conserva la última copia local.'}
- if(showMessage)showToast(updated?'Se actualizaron '+updated+' bases.':'No fue posible consultar Google Sheets.','warning');
+ status.textContent='Conectando a Google Sheets…';
+ status.style.background='#fff5dc';status.style.color='#825e14';
+ try{
+  const sources=['miraistas','internos'];
+  const results=await Promise.allSettled(sources.map(syncOne));
+  let updated=0,errors=[];
+  results.forEach((r,i)=>{
+   const src=sources[i];
+   if(r.status==='fulfilled'){
+    e.people[src]=r.value;
+    e.sync=e.sync||{};
+    e.sync[src]=new Date().toISOString();
+    updated++;
+   }else errors.push((src==='miraistas'?'Miraístas':'Internos')+': '+r.reason.message);
+  });
+  if(updated)save();
+  const now=new Date().toLocaleString('es-CA');
+  if(updated===2){
+   status.textContent='Conectado a Google Sheets';
+   status.style.background='#e5f5ed';status.style.color='#176344';
+   time.textContent='Última sincronización: '+now+' · Miraístas: '+e.people.miraistas.length+' · Internos/voluntarios: '+e.people.internos.length+' · Equipo institucional: '+e.people.internos.filter(p=>p.team).length+'.';
+  }else if(updated===1){
+   status.textContent='Conexión parcial';
+   status.style.background='#fff5dc';status.style.color='#825e14';
+   time.textContent='Consulta: '+now+' · '+errors.join(' | ')+'. La otra base sí se actualizó.';
+  }else{
+   status.textContent='Sin conexión a Google Sheets';
+   status.style.background='#fff1e9';status.style.color='#98522b';
+   time.textContent='No se pudo consultar las hojas. Se conserva la última información guardada. Detalle: '+errors.join(' | ');
+  }
+  if(showMessage){
+   if(updated===2)showToast('Bases actualizadas directamente desde Google Sheets.','success','Sincronización completa');
+   else if(updated===1)showToast(errors.join(' | '),'warning','Sincronización parcial');
+   else showToast(errors.join(' | '),'error','No se pudo conectar');
+  }
+ }catch(err){
+  status.textContent='Sin conexión a Google Sheets';
+  status.style.background='#fff1e9';status.style.color='#98522b';
+  time.textContent='Error al consultar las bases: '+err.message+'. Se conserva la última información guardada.';
+  if(showMessage)showToast(err.message,'error','No se pudo conectar');
+ }finally{syncInFlight=false;}
 }
-
 
 function eligible(e,s){
  let list=e.people[s.source]||[];
@@ -610,7 +659,7 @@ function updateRafflePickerDetail(index){
  detail.textContent=kind+' · '+count+' participantes elegibles. El ganador se retira únicamente de esta rifa.';
 }
 function markPickerSelection(index){
- selectedPickerIndex=Math.max(0,Math.min(Number(index)||0,27));
+ selectedPickerIndex=Math.max(0,Math.min(Number(index)||0,28));
  document.querySelectorAll('#rafflePickerList .raffle-choice').forEach((b,i)=>b.classList.toggle('active',i===selectedPickerIndex));
  updateRafflePickerDetail(selectedPickerIndex);
 }
@@ -642,8 +691,8 @@ window.MIRA_RAFFLE_API={
 function renderInit(){ensureOfficialEvent();renderAll();}
 renderInit();switchTab('draw');openRafflePicker();
 document.getElementById('syncNow').onclick=()=>syncBases(true);
-syncBases(false);
-setInterval(()=>{if(document.visibilityState==='visible')syncBases(false)},10*60*1000);
+document.getElementById('syncStatus').textContent='Actualización manual';
+document.getElementById('syncTime').textContent='Pulsa «Actualizar bases» cuando quieras consultar las versiones más recientes de Google Sheets.';
 
 </script>
 
